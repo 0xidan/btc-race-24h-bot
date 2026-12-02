@@ -14,7 +14,9 @@ Survive first, then profit:
 
 - The 1-minute bars are aggregated into 15-minute bars inside the bot.
 - Trend: EMA(9) vs EMA(21) on the 15-minute closes; a fresh upward cross is
-  the only entry signal.
+  the entry signal, and a confirmed trend that is still on also admits the
+  bot after a cooldown (covering a cross that happened while the
+  indicators seeded, and re-entry after an exit in a surviving trend).
 - Filter: RSI(14) must be under 70 to enter; past 75 the move is treated as
   exhausted and the position is closed.
 - Risk: ATR(14) of the 15-minute bars sets a stop at entry − 1.5×ATR and a

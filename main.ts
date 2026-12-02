@@ -2,7 +2,11 @@
 //
 // Strategy (boring on purpose — survive 24 h first, then profit):
 //   - Aggregate the 1-minute bars into 15-minute bars inside the bot.
-//   - Trend: EMA(9) vs EMA(21) on the 15-minute closes.
+//   - Trend: EMA(9) vs EMA(21) on the 15-minute closes. A fresh upward
+//     cross is the entry signal; a confirmed trend that is still on also
+//     admits the bot after a cooldown (it covers a trend that crossed
+//     while the indicators were still seeding, and re-entry after an
+//     exit while the trend survives).
 //   - Filter: RSI(14) on the 15-minute closes — enter only below 70,
 //     leave when it runs past 75 (an exhausted move, not a trend).
 //   - Risk: ATR(14) of the 15-minute bars sets the exits — stop at
@@ -151,6 +155,7 @@ let trendGap: number | null = null; // fast − slow after the previous aggregat
 let lastRsi: number | null = null;
 let lastAtr: number | null = null;
 let crossedUp = false; // an entry cross waiting for its batch's reply
+let flatAggBars = 0; // aggregated closes since the bot last held a position
 let entryPrice: number | null = null; // reference price of the open trade
 let entryAtr: number | null = null;
 
@@ -213,6 +218,10 @@ const bot = {
 
     const pos = state.positions.get(SYMBOL);
     const holding = pos !== undefined && pos.qty > 0n;
+    if (aggClosed) {
+      if (holding) flatAggBars = 0;
+      else flatAggBars += 1;
+    }
 
     if (holding) {
       // Track the entry reference from the position's own average cost.
@@ -236,10 +245,16 @@ const bot = {
       return orders;
     }
 
-    // Flat: only a fresh, filtered cross on an aggregated close buys.
+    // Flat: enter on a fresh filtered cross, or — once the bot has been
+    // flat for a few aggregated bars (a cooldown after any exit, and the
+    // way into a trend that crossed while the indicators were seeding) —
+    // on any aggregated close that confirms the trend is still on.
     entryPrice = null;
     entryAtr = null;
-    if (!aggClosed || !crossedUp) return orders;
+    if (!aggClosed) return orders;
+    const trendOn = trendGap !== null && trendGap > 0;
+    if (!trendOn) return orders;
+    if (!crossedUp && flatAggBars < 4) return orders;
     if (lastRsi === null || lastRsi >= RSI_ENTER_MAX) return orders;
     if (lastAtr === null || lastAtr <= 0 || close <= 0) return orders;
 
