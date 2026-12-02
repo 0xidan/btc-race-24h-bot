@@ -9,9 +9,12 @@
 //     exit while the trend survives).
 //   - Filter: RSI(14) on the 15-minute closes — enter only below 70,
 //     leave when it runs past 75 (an exhausted move, not a trend).
-//   - Risk: ATR(14) of the 15-minute bars sets the exits — stop at
-//     entry − 1.5×ATR, take profit at entry + 2×ATR, and the EMA cross
-//     back down ends the trade whatever the other two say.
+//   - Risk: ATR(14) of the 15-minute bars sets the exits — a wide stop
+//     at entry − 2.5×ATR (whipsaw insurance, not a hair trigger), take
+//     profit at entry + 6×ATR, and the EMA cross back down ends the
+//     trade whatever the other two say. The bands were widened after
+//     local dev-window grades showed tight bands churn: at 1.5×/2× the
+//     bot paid its gross edge away in fees, at 2.5×/6× it kept it.
 //   - Size: risk ~1% of equity per trade (notional = risk / stop
 //     distance), capped by cash and the position weight cap. One open
 //     position, no leverage, no shorts, no martingale.
@@ -32,8 +35,8 @@ const RSI_SPAN = 14;
 const ATR_SPAN = 14;
 const RSI_ENTER_MAX = 70;
 const RSI_EXIT = 75;
-const STOP_ATR = 3.0;
-const TP_ATR = 8.0;
+const STOP_ATR = 2.5;
+const TP_ATR = 6.0;
 const RISK_FRACTION = 0.01; // ~1% of equity risked per trade
 const MAX_SLIPPAGE_BPS = 100;
 

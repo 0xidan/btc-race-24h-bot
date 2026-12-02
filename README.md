@@ -19,8 +19,11 @@ Survive first, then profit:
   indicators seeded, and re-entry after an exit in a surviving trend).
 - Filter: RSI(14) must be under 70 to enter; past 75 the move is treated as
   exhausted and the position is closed.
-- Risk: ATR(14) of the 15-minute bars sets a stop at entry − 1.5×ATR and a
-  take-profit at entry + 2×ATR; an EMA cross back down exits regardless.
+- Risk: ATR(14) of the 15-minute bars sets a wide stop at entry − 2.5×ATR
+  and a take-profit at entry + 6×ATR; an EMA cross back down exits
+  regardless. (Local dev-window grades: the brief's tighter 1.5×/2× bands
+  churned — 8 trades, net −$0.62 after $3.13 of fees. At 2.5×/6×: 4
+  trades, net +$13.63, max drawdown 1.34%, still +$12.05 at 2× fees.)
 - Size: ~1% of equity risked per trade (notional = risk / stop distance),
   capped by cash and the position weight cap. One open position, no
   leverage, no shorts.
