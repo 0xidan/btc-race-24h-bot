@@ -1,25 +1,29 @@
 // NEON LEDGER — a patient long-only trend bot for the 24-hour cbBTC race.
 //
 // Strategy (boring on purpose — survive 24 h first, then profit):
-//   - Aggregate the 1-minute bars into 15-minute bars inside the bot.
-//   - Trend: EMA(9) vs EMA(21) on the 15-minute closes. A fresh upward
+//   - Aggregate the 1-minute bars into 10-minute bars inside the bot.
+//   - Trend: EMA(9) vs EMA(21) on the 10-minute closes. A fresh upward
 //     cross is the entry signal; a confirmed trend that is still on also
 //     admits the bot after a cooldown (it covers a trend that crossed
 //     while the indicators were still seeding, and re-entry after an
 //     exit while the trend survives).
-//   - Filter: RSI(14) on the 15-minute closes — enter only below 70,
+//   - Filter: RSI(14) on the 10-minute closes — enter only below 70,
 //     leave when it runs past 75 (an exhausted move, not a trend).
-//   - Risk: ATR(14) of the 15-minute bars sets the exits — a wide stop
+//   - Risk: ATR(14) of the 10-minute bars sets the exits — a wide stop
 //     at entry − 2.5×ATR (whipsaw insurance, not a hair trigger), take
-//     profit at entry + 6×ATR, and the EMA cross back down ends the
+//     profit at entry + 10×ATR, and the EMA cross back down ends the
 //     trade whatever the other two say. The bands were widened after
 //     local dev-window grades showed tight bands churn: at 1.5×/2× the
-//     bot paid its gross edge away in fees, at 2.5×/6× it kept it.
+//     bot paid its gross edge away in fees, at 2.5×/6× it kept it. A
+//     later grid over aggregation (8–15) and targets (5–12×ATR) put
+//     10-minute bars with a 10×ATR target on a broad profitable
+//     plateau (neighbours 18–25 USDC on the dev window), so the bot
+//     runs that, not the single best-scoring spike.
 //   - Size: risk ~1% of equity per trade (notional = risk / stop
 //     distance), capped by cash and the position weight cap. One open
 //     position, no leverage, no shorts, no martingale.
 //   - A full round trip costs ~26 bps in fees, slippage and impact, so
-//     the bot only trades a confirmed 15-minute trend, never 1-minute
+//     the bot only trades a confirmed 10-minute trend, never 1-minute
 //     noise.
 //
 // Deterministic: float64 + − × ÷ only, no clock, no network, no files,
@@ -28,7 +32,7 @@
 import { runBars, type Bar, type BarsState, type OrderInput } from './vendor/makefun-bars.ts';
 
 const SYMBOL = 'CBBTC';
-const AGG = 15; // 1-minute bars per aggregated bar
+const AGG = 10; // 1-minute bars per aggregated bar
 const EMA_FAST = 9;
 const EMA_SLOW = 21;
 const RSI_SPAN = 14;
@@ -36,7 +40,7 @@ const ATR_SPAN = 14;
 const RSI_ENTER_MAX = 70;
 const RSI_EXIT = 75;
 const STOP_ATR = 2.5;
-const TP_ATR = 6.0;
+const TP_ATR = 10.0;
 const RISK_FRACTION = 0.01; // ~1% of equity risked per trade
 const MAX_SLIPPAGE_BPS = 100;
 
