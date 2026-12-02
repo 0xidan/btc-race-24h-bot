@@ -32,8 +32,8 @@ const RSI_SPAN = 14;
 const ATR_SPAN = 14;
 const RSI_ENTER_MAX = 70;
 const RSI_EXIT = 75;
-const STOP_ATR = 2.5;
-const TP_ATR = 6.0;
+const STOP_ATR = 3.0;
+const TP_ATR = 8.0;
 const RISK_FRACTION = 0.01; // ~1% of equity risked per trade
 const MAX_SLIPPAGE_BPS = 100;
 
